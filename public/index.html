@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteos Roblox Argentina</title>
+<meta name="claude:search" content="App de sorteos de la comunidad Roblox Argentina. El organizador pega una lista de participantes, sortea un ganador y comparte un código para que otros vean el resultado con video y raspadita.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#05070d;--panel:#101625;--line:#243049;--celeste:#52aee4;--sol:#f9b516;--txt:#fff;--dim:#9fb0cc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg) radial-gradient(ellipse at 50% 0,#14304a 0,transparent 60%) no-repeat;color:var(--txt);font:500 16px/1.45 Montserrat,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+main{max-width:480px;margin:auto;padding:0 16px 32px}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:13px 18px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;background:var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.big{width:100%;background:var(--sol);color:#211600;box-shadow:0 5px 0 #a97605;font-size:17px}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #a97605}
+.big:disabled{opacity:.5;cursor:default}
+input,textarea{width:100%;background:#080c16;border:2px solid var(--line);border-radius:10px;padding:12px}
+.card{background:var(--panel);border:2px solid var(--line);border-top:5px solid var(--celeste);border-radius:14px;padding:18px;margin-bottom:16px;display:grid;gap:12px}
+h2{font-size:18px;font-weight:900;text-transform:uppercase}
+label{font-weight:700;font-size:14px}
+small,.dim{color:var(--dim);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center;padding:8px 0 16px}
+header img{width:100%;max-width:400px;mix-blend-mode:screen}
+.franja{height:8px;border-radius:4px;background:linear-gradient(var(--celeste),var(--celeste));position:relative;margin:0 auto 10px;max-width:220px}
+.franja::after{content:"";position:absolute;left:33%;right:33%;top:0;bottom:0;background:#fff}
+header p{font-weight:900;letter-spacing:.35em;color:var(--sol);font-size:15px;text-transform:uppercase}
+.bloque{position:fixed;width:34px;height:34px;border:10px solid var(--celeste);opacity:.18;z-index:-1;animation:flota 9s ease-in-out infinite;pointer-events:none}
+@keyframes flota{50%{transform:translateY(-30px) rotate(105deg)}}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;font-size:13px}
+.tabs button[aria-selected=true]{background:var(--celeste);color:#04121d}
+</style>
+<i class="bloque" style="left:5%;top:30%;transform:rotate(15deg)"></i>
+<i class="bloque" style="right:6%;top:18%;animation-delay:-3s;border-color:#fff"></i>
+<i class="bloque" style="right:9%;bottom:14%;animation-delay:-6s;border-color:var(--sol)"></i>
+<main>
+<header><img src="logo.jpg" alt="Roblox Argentina"><div class="franja"></div><p>Sorteos</p></header>
+<nav class="tabs" id="tabs">
+  <button id="tVer" aria-selected="true">Ver sorteo</button>
+  <button id="tOrg" aria-selected="false">Organizar</button>
+</nav>
+
+<section id="ver">
+  <form class="card" id="fCod">
+    <h2>¿Tenés un código?</h2>
+    <label for="cod">Ingresalo para ver el sorteo</label>
+    <input id="cod" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Ej: K7MP3Q" style="text-align:center;font-size:28px;font-weight:900;letter-spacing:.2em;text-transform:uppercase">
+    <button class="big">Ver sorteo</button>
+    <small id="errCod" role="alert"></small>
+  </form>
+</section>
+
+<form class="card" id="fClave" hidden>
+  <h2>Solo organizadores</h2>
+  <label for="clave">Clave de organizador</label>
+  <input id="clave" type="password" autocomplete="current-password">
+  <button class="big">Entrar</button>
+  <small id="errClave" role="alert"></small>
+</form>
+
+<section id="org" hidden>
+  <form class="card" id="fNuevo">
+    <h2>Nuevo sorteo</h2>
+    <label for="titulo">Nombre del sorteo o premio</label>
+    <input id="titulo" maxlength="60" placeholder="Ej: Gift card de $10">
+    <label for="lista">Participantes (uno por línea)</label>
+    <textarea id="lista" rows="8" placeholder="Pegá tu lista acá"></textarea>
+    <label><input type="checkbox" id="sinRep" checked style="width:auto;margin-right:8px">Quitar nombres repetidos</label>
+    <small id="cuenta">0 participantes</small>
+    <button class="big" id="bSortear">Sortear ganador</button>
+    <small id="errOrg" role="alert"></small>
+  </form>
+  <div class="card"><h2>Sorteos anteriores</h2><div id="hist" style="display:grid;gap:8px"><small>Todavía no hay sorteos.</small></div></div>
+</section>
+
+<style>
+#show{text-align:center}
+#tit{font-size:22px;margin-bottom:10px;overflow-wrap:anywhere}
+#escena{position:relative;width:100%;max-width:400px;margin:auto;aspect-ratio:9/16;border-radius:18px;overflow:hidden;border:3px solid var(--celeste);background:#111}
+#zoom{position:absolute;inset:0;transition:transform 1.4s cubic-bezier(.6,0,.2,1);transform-origin:50.6% 73.1%}
+#zoom.cerca{transform:translateY(-17%) scale(1.68)}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#rasp{position:absolute;left:22.22%;top:70.47%;width:56.81%;height:5.23%;border-radius:99px;overflow:hidden;container-type:size}
+#rasp div{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#fff,#ffeeb8);color:#0a2740;font-weight:900;white-space:nowrap;clip-path:inset(0 100% 0 0)}
+#rasp span{font-size:64cqh;line-height:1}
+#moneda{position:absolute;width:11%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#d99a0b);box-shadow:0 3px 8px #0008;pointer-events:none;opacity:0;top:70.2%}
+#ruleta{position:absolute;inset:0;display:grid;place-content:center;gap:16px;background:#070b14f2;padding:20px;z-index:2}
+#giro{font-size:30px;font-weight:900;overflow-wrap:anywhere;color:var(--sol)}
+#play{position:absolute;left:20%;right:20%;top:45%;z-index:3}
+#final{margin:18px 0;padding:18px;border-radius:16px;background:linear-gradient(135deg,var(--celeste),#fff 50%,var(--celeste));color:#072238;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+#final b{display:block;font-size:34px;line-height:1.15;overflow-wrap:anywhere}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+#gente{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:200px;overflow:auto}
+#gente span{background:var(--line);border-radius:6px;padding:4px 10px;font-size:13px;overflow-wrap:anywhere}
+#gente span.g{background:var(--sol);color:#211600;font-weight:900}
+.conf{position:fixed;top:-20px;width:11px;height:11px;z-index:5;pointer-events:none;animation:cae linear forwards}
+@keyframes cae{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+<section id="show" hidden>
+  <h2 id="tit"></h2>
+  <div id="escena">
+    <div id="zoom">
+      <video id="vid" src="video.mp4" muted playsinline preload="auto"></video>
+      <div id="rasp" hidden><div id="capa"><span id="nom"></span></div></div>
+      <i id="moneda"></i>
+    </div>
+    <div id="ruleta"><small>SORTEANDO…</small><div id="giro" aria-hidden="true"></div></div>
+    <button id="play" class="big" hidden>▶ Ver</button>
+  </div>
+  <div id="final" hidden aria-live="polite">🏆 ¡GANADOR! 🏆<b id="gan"></b></div>
+  <div class="card" style="margin-top:14px">
+    <div>Código del sorteo<div id="codigo" style="font-size:30px;font-weight:900;letter-spacing:.2em;color:var(--sol);user-select:all"></div><small id="fecha"></small></div>
+    <button id="copiar">Copiar enlace para compartir</button>
+    <div id="participantes" hidden style="display:grid;gap:8px"><small id="total"></small><div id="gente"></div></div>
+    <button id="repetir">Volver a ver</button>
+    <button id="volver">Salir</button>
+  </div>
+</section>
+
+<footer style="text-align:center"><small>@roblox_argentina_ok · Comunidad de fans, sin vínculo oficial con Roblox Corporation.</small></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let clave='',actual=null,turno=0,tab='ver',timers=[];
+const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function azar(n){const max=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=max);return a[0]%n}
+function nombres(){let l=$('lista').value.split('\n').map(s=>s.trim().slice(0,40)).filter(Boolean);
+  if($('sinRep').checked){const v=new Set();l=l.filter(n=>{const k=n.toLowerCase();return v.has(k)?false:v.add(k)})}return l}
+function contar(){const n=nombres().length;$('cuenta').textContent=n+(n===1?' participante':' participantes');
+  try{localStorage.setItem('borrador',JSON.stringify([$('titulo').value,$('lista').value]))}catch(e){}}
+try{const b=JSON.parse(localStorage.getItem('borrador'));if(b){$('titulo').value=b[0];$('lista').value=b[1]}}catch(e){}
+['lista','titulo','sinRep'].forEach(i=>$(i).addEventListener('input',contar));contar();
+
+function vista(){
+  const s=!!actual;$('show').hidden=!s;$('tabs').hidden=s;
+  $('ver').hidden=s||tab!=='ver';$('org').hidden=s||!clave||tab!=='org';$('fClave').hidden=s||!!clave||tab!=='org';
+  $('tVer').setAttribute('aria-selected',tab==='ver');$('tOrg').setAttribute('aria-selected',tab==='org');
+}
+$('tVer').onclick=()=>{tab='ver';vista()};$('tOrg').onclick=()=>{tab='org';vista()};
+
+function parar(){turno++;timers.forEach(clearTimeout);timers=[];$('vid').pause();document.querySelectorAll('.conf').forEach(c=>c.remove())}
+const luego=(f,ms)=>timers.push(setTimeout(f,ms));
+function mostrar(cod,d){
+  actual={cod,d};vista();correr();scrollTo(0,0);
+  try{history.replaceState(null,'','#s-'+cod)}catch(e){}
+}
+function correr(){
+  parar();const t=turno,{cod,d}=actual,v=$('vid');
+  $('tit').textContent=d.titulo||'Sorteo';$('codigo').textContent=cod;
+  $('fecha').textContent=d.fecha?'Realizado el '+new Date(d.fecha).toLocaleString('es-AR'):'';
+  $('gan').textContent=d.ganador;$('nom').textContent=d.ganador;
+  $('nom').style.fontSize='min(64cqh, '+(150/Math.max(d.ganador.length,1)).toFixed(2)+'cqw)';
+  $('final').hidden=$('rasp').hidden=$('participantes').hidden=$('play').hidden=true;
+  $('zoom').classList.remove('cerca');$('capa').style.clipPath='inset(0 100% 0 0)';$('moneda').style.opacity=0;
+  $('ruleta').hidden=false;try{v.currentTime=0}catch(e){}
+  const l=d.nombres||[d.ganador];let i=0;
+  (function gira(){if(t!==turno)return;$('giro').textContent=l[azar(l.length)];
+    if(++i<26)luego(gira,60+i*i/3);else{$('ruleta').hidden=true;reproducir()}})();
+}
+function reproducir(){$('play').hidden=true;$('vid').play().catch(()=>{$('play').hidden=false})}
+$('play').onclick=reproducir;
+$('vid').onended=()=>{if(actual)raspar(turno)};
+$('vid').onerror=()=>{if(actual){$('ruleta').hidden=true;festejar()}};
+function raspar(t){
+  $('rasp').hidden=false;$('zoom').classList.add('cerca');
+  luego(()=>{const ini=performance.now(),m=$('moneda');
+    (function paso(ahora){if(t!==turno)return;const p=Math.max(0,Math.min((ahora-ini)/2600,1));
+      $('capa').style.clipPath='inset(0 '+(100-p*100)+'% 0 0)';
+      m.style.opacity=p<1?1:0;m.style.left=(22.22+56.81*p-5.5)+'%';m.style.transform='translateY('+Math.sin(p*60)*55+'%)';
+      if(p<1)requestAnimationFrame(paso);else luego(festejar,400)})(ini);
+  },1400);
+}
+function festejar(){
+  $('final').hidden=false;$('participantes').hidden=false;
+  const d=actual.d,l=d.nombres||[];$('total').textContent='Participaron '+l.length+':';
+  $('gente').replaceChildren(...l.map(n=>{const s=document.createElement('span');s.textContent=n;if(n===d.ganador)s.className='g';return s}));
+  const c=['#52aee4','#ffffff','#f9b516'];
+  for(let i=0;i<90;i++){const e=document.createElement('i');e.className='conf';e.style.cssText=`left:${Math.random()*100}vw;background:${c[i%3]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()}s`;e.onanimationend=()=>e.remove();document.body.append(e)}
+}
+$('repetir').onclick=()=>{correr();scrollTo(0,0)};
+$('volver').onclick=()=>{parar();actual=null;vista();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
+$('copiar').onclick=async()=>{const b=$('copiar');try{await navigator.clipboard.writeText(location.origin+location.pathname+'#s-'+actual.cod);b.textContent='¡Copiado!'}catch(e){b.textContent='Copiá la dirección del navegador'}setTimeout(()=>b.textContent='Copiar enlace para compartir',2000)};
+
+async function api(q='',opc={}){
+  const r=await fetch('/api/sorteos'+q,{...opc,headers:{'content-type':'application/json','x-clave':encodeURIComponent(clave)}});
+  const d=await r.json().catch(()=>null);
+  if(!r.ok||d===null)throw new Error(d?.error||'No se pudo conectar. Probá de nuevo.');
+  return d;
+}
+async function buscar(cod){
+  cod=cod.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!cod)return;
+  $('errCod').textContent='Buscando…';
+  try{const d=await api('?codigo='+cod);$('errCod').textContent='';mostrar(cod,d)}
+  catch(e){$('errCod').textContent=e.message}
+}
+$('fCod').onsubmit=e=>{e.preventDefault();buscar($('cod').value)};
+
+$('fNuevo').onsubmit=async e=>{
+  e.preventDefault();const l=nombres(),err=$('errOrg');err.textContent='';
+  if(l.length<2){err.textContent='Poné al menos 2 participantes.';return}
+  if(l.length>2000){err.textContent='El máximo es 2000 participantes.';return}
+  $('bSortear').disabled=true;
+  try{const d=await api('',{method:'POST',body:JSON.stringify({titulo:$('titulo').value,nombres:l})});mostrar(d.codigo,d);historial()}
+  catch(x){err.textContent=x.message}
+  $('bSortear').disabled=false;
+};
+
+async function historial(){
+  const docs=await api();
+  if(!docs.length){$('hist').innerHTML='<small>Todavía no hay sorteos.</small>';return}
+  $('hist').replaceChildren(...docs.map(d=>{const f=document.createElement('div'),a=document.createElement('button'),x=document.createElement('button');
+    f.style.cssText='display:flex;gap:8px';a.style.cssText='flex:1;text-align:left;text-transform:none;min-width:0;overflow-wrap:anywhere';
+    a.textContent=d.codigo+' · '+(d.titulo||'Sorteo')+' · 🏆 '+d.ganador;a.onclick=()=>mostrar(d.codigo,d);
+    x.textContent='✕';x.setAttribute('aria-label','Borrar sorteo '+d.codigo);
+    x.onclick=async()=>{if(x.textContent==='✕'){x.textContent='¿Borrar?';setTimeout(()=>x.textContent='✕',3000);return}
+      try{await api('?codigo='+d.codigo,{method:'DELETE'});await historial()}catch(e){$('errOrg').textContent=e.message}};
+    f.append(a,x);return f}));
+}
+
+async function entrar(c){
+  clave=c;
+  try{await historial();try{sessionStorage.setItem('clave',c)}catch(e){}$('errClave').textContent=''}
+  catch(e){clave='';$('errClave').textContent=e.message}
+  vista();
+}
+$('fClave').onsubmit=e=>{e.preventDefault();entrar($('clave').value)};
+
+const porEnlace=()=>{const m=location.hash.match(/^#s-([A-Z0-9]+)$/i);if(m&&actual?.cod!==m[1].toUpperCase()){$('cod').value=m[1];buscar(m[1])}};
+addEventListener('hashchange',porEnlace);porEnlace();
+try{const c=sessionStorage.getItem('clave');if(c)entrar(c)}catch(e){}
+</script>
+</body>
+</html>
